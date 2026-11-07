@@ -70,6 +70,7 @@ export CURL_LOG="$TMP/curl.log"
 export DOCKER_LOG="$TMP/docker.log"
 export CYBERCORD_RAW_BASE='https://downloads.example.test/cybercordnow'
 export CYBERCORD_INSTALL_DIR="$INSTALL_DIR"
+unset CYBERCORD_IMAGE
 
 "$INSTALLER" chat.example.com owner@example.com >/dev/null
 
@@ -79,7 +80,11 @@ cmp -s "$FIXTURE/caddy/Caddyfile" "$INSTALL_DIR/caddy/Caddyfile" || fail "Caddyf
 [[ "$(stat -f '%Lp' "$INSTALL_DIR/.env" 2>/dev/null || stat -c '%a' "$INSTALL_DIR/.env")" == "600" ]] || fail ".env mode is not 600"
 grep -qx 'CYBERCORD_DOMAIN=chat.example.com' "$INSTALL_DIR/.env" || fail "domain was not written"
 grep -qx 'ACME_EMAIL=owner@example.com' "$INSTALL_DIR/.env" || fail "ACME email was not written"
-grep -qx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.1.5' "$INSTALL_DIR/.env" || fail "default image was not written"
+grep -qx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.0' "$INSTALL_DIR/.env" || fail "v2.2.0 default image was not written"
+grep -Fqx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.0' "$FIXTURE/.env.example" || fail ".env.example must pin v2.2.0"
+grep -Fq '${CYBERCORD_IMAGE:-ghcr.io/ramborogers/cybercord-server:2.2.0}' "$FIXTURE/compose.yaml" || fail "Compose fallback must pin v2.2.0"
+usage_output="$("$INSTALLER" 2>&1 || true)"
+grep -Fq 'Server image (default: ghcr.io/ramborogers/cybercord-server:2.2.0)' <<< "$usage_output" || fail "installer help must advertise v2.2.0"
 grep -qx 'CYBERCORD_VOICE_RESILIENCE_ENABLED=true' "$INSTALL_DIR/.env" || fail "voice resilience default was not written"
 grep -qx 'CYBERCORD_VOICE_WORKER_ENABLED=true' "$INSTALL_DIR/.env" || fail "voice worker default was not written"
 grep -qx 'CYBERCORD_VOICE_FEEDBACK_ENABLED=true' "$INSTALL_DIR/.env" || fail "voice feedback default was not written"
@@ -91,7 +96,8 @@ grep -q 'config --quiet' "$DOCKER_LOG" || fail "Compose config was not validated
 grep -q ' pull$' "$DOCKER_LOG" || fail "images were not pulled"
 grep -q ' up -d$' "$DOCKER_LOG" || fail "stack was not started"
 
-printf 'PASS: one-line installer downloads, configures, validates, and starts CyberCord\n'
+printf 'PASS: v2.2.0 defaults agree across installer, Compose, and .env.example\n'
+printf 'PASS: one-line installer downloads, configures, validates, and starts CyberCord (mock Docker)\n'
 
 : >"$DOCKER_LOG"
 if "$INSTALLER" 'https://chat.example.com/path' 'not-an-email' >/dev/null 2>&1; then
@@ -102,9 +108,20 @@ fi
 printf 'PASS: invalid domain and email fail before Docker\n'
 
 printf 'CUSTOM_SETTING=preserve-me\n' >>"$INSTALL_DIR/.env"
-"$INSTALLER" other.example.com other@example.com >/dev/null
+cp "$INSTALL_DIR/.env" "$TMP/existing.env"
+CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:operator-pinned \
+  "$INSTALLER" other.example.com other@example.com >/dev/null
+cmp -s "$TMP/existing.env" "$INSTALL_DIR/.env" || fail "rerun changed existing .env bytes"
 grep -qx 'CYBERCORD_DOMAIN=chat.example.com' "$INSTALL_DIR/.env" || fail "rerun replaced the existing domain"
 grep -qx 'ACME_EMAIL=owner@example.com' "$INSTALL_DIR/.env" || fail "rerun replaced the existing ACME email"
 grep -qx 'CUSTOM_SETTING=preserve-me' "$INSTALL_DIR/.env" || fail "rerun replaced custom configuration"
 
 printf 'PASS: rerun preserves existing .env configuration\n'
+
+CYBERCORD_INSTALL_DIR="$TMP/custom-image-install" \
+  CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:operator-pinned \
+  "$INSTALLER" chat.example.com owner@example.com >/dev/null
+grep -qx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:operator-pinned' \
+  "$TMP/custom-image-install/.env" || fail "explicit image override was not written"
+
+printf 'PASS: explicit image override remains supported for new installs\n'

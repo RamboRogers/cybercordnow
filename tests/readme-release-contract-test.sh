@@ -45,7 +45,7 @@ require_highlight_bullet() {
     [[ "$matches" == "1" ]] && return
   done <<< "$highlights"
 
-  fail "README 2.1 Highlights must include a bullet for $description"
+  fail "README 2.2 Highlights must include a bullet for $description"
 }
 
 [[ -f "$README" ]] || fail "README.md is missing"
@@ -66,15 +66,20 @@ if absolute_local_path_check "$README_PROBE"; then
 fi
 [[ "$(cksum "$README")" == "$README_SOURCE_HASH" ]] || fail "README source changed during probe"
 
-if ! absolute_local_path_check "$README"; then
-  fail "README must not expose absolute local filesystem paths"
-fi
+for public_file in "$README" "$ROOT/compose.yaml" "$ROOT/.env.example" "$ROOT/install.sh"; do
+  if ! absolute_local_path_check "$public_file"; then
+    fail "public release files must not expose absolute local filesystem paths"
+  fi
+  if grep -Eqi -- 'github\.com/RamboRogers/cybercord([/#[:space:]]|$)' "$public_file"; then
+    fail "public release files must not link to private source"
+  fi
+done
 
-highlight_count="$(awk '$0 == "## ✦ 2.1 Highlights" { count++ } END { print count + 0 }' "$README")"
-[[ "$highlight_count" == "1" ]] || fail "README must contain exactly one heading: ## ✦ 2.1 Highlights"
+highlight_count="$(awk '$0 == "## ✦ 2.2 Highlights" { count++ } END { print count + 0 }' "$README")"
+[[ "$highlight_count" == "1" ]] || fail "README must contain exactly one heading: ## ✦ 2.2 Highlights"
 
 highlights="$(awk '
-  $0 == "## ✦ 2.1 Highlights" { in_highlights = 1; next }
+  $0 == "## ✦ 2.2 Highlights" { in_highlights = 1; next }
   in_highlights {
     compact = $0
     gsub(/[[:space:]]/, "", compact)
@@ -86,50 +91,41 @@ highlights="$(awk '
 ' "$README")"
 highlight_bullet_count="$(awk '/^[-*+][[:space:]]+/ { count++ } END { print count + 0 }' <<< "$highlights")"
 [[ "$highlight_bullet_count" == "7" ]] || \
-  fail "README 2.1 Highlights must contain exactly seven bullet entries"
+  fail "README 2.2 Highlights must contain exactly seven bullet entries"
 
-require_highlight_bullet "quiet automatic recovery without losing genuine session announcements" \
-  'Quiet voice recovery' 'spurious' 'Joined voice' 'Left voice' \
-  'automatic reconnection' 'genuine voice-session starts and ends still announce'
+require_highlight_bullet "account-owned server connections, separate sign-in, and no federation" \
+  'Server connection manager' 'account' 'separate sign-in' 'not federation'
+
+require_highlight_bullet "mobile same-account voice handoff without ending either login" \
+  'Mobile voice handoff' 'same account' 'another device' 'without signing either device out' \
+  'direct connection' 'same room'
+
+require_highlight_bullet "server icons and existing member account controls" \
+  'Server icons and account controls' 'owners and administrators' \
+  'invitations' 'provisional accounts' 'suspension' 're-enrollment'
+
+require_highlight_bullet "link-based meetings, creator End, and the encryption boundary" \
+  'The Meetings Release' 'display name' 'creator' 'End' \
+  'encrypted in transit' 'not end-to-end encrypted'
 
 require_highlight_bullet "member appearance themes and continuity" \
   'Eleven complete themes' 'Settings[[:space:]]+→[[:space:]]+Appearance' \
   'every member' 'voice' 'drafts'
 
-require_highlight_bullet "Settings Audio selected low-bandwidth Opus and independent CPU Light" \
-  'Voice[[:space:]]+bandwidth' \
-  'Low[[:space:]]+bandwidth' \
-  'selected' \
-  '12[[:space:]]*kbps' \
-  'Auto' \
-  'CPU[[:space:]]+Light'
-require_highlight_bullet "voice diagnostics, Opus recovery, and mute/deafen preservation" \
-  'diagnostics' \
-  'Opus' \
-  '(recovery|recover)' \
-  '(mute/deafen|mute.*deafen|deafen.*mute)'
-require_highlight_bullet "accessible unread shimmer and counts" \
-  'unread' \
-  'accessible' \
-  'shimmer' \
-  'counts'
-require_highlight_bullet "directed mentions, toast/ding, and opt-in notifications" \
-  '@username' \
-  'current-room[[:space:]]+members' \
-  'toast' \
-  'ding' \
-  'Settings[[:space:]]+→[[:space:]]+Notifications' \
-  'browser/OS'
-require_highlight_bullet "Meetings Release with server-only retained desktop downloads" \
-  'The Meetings Release' \
-  'zero-friction' \
-  'display name' \
-  'not end-to-end encrypted' \
-  'server-only update to 2\.1\.5' \
-  '(reload|restart)' \
-  'Windows/Linux[[:space:]]+desktop[[:space:]]+v2\.0\.0' \
-  'macOS[[:space:]]+v0\.1\.2' \
-  'unchanged'
+require_highlight_bullet "combined voice controls, diagnostics, and recovery" \
+  'Opus' '12[[:space:]]*kbps' 'Auto' 'CPU[[:space:]]+Light' \
+  'diagnostics' '(recovery|recover)' 'mute/deafen'
+require_highlight_bullet "combined social features and opt-in browser/OS notifications" \
+  'accessible unread' 'counts' '@username' 'opt-in' 'browser/OS notifications'
+
+for mobile_scope_phrase in \
+  'native iOS speech-buffer fix' \
+  'complete microphone batches in a bounded buffer' \
+  'not delivered by this server update' \
+  'no iOS/iPadOS binary, App Store/TestFlight distribution, or configured APNs service'; do
+  grep -Fq -- "$mobile_scope_phrase" <<< "$highlights" || \
+    fail "README must prominently distinguish native-only mobile scope: $mobile_scope_phrase"
+done
 
 for implementation_led_term in \
   'previous PCM path' \
@@ -139,20 +135,40 @@ for implementation_led_term in \
   'fMP4' \
   'WEBKIT_DISABLE_DMABUF_RENDERER'; do
   if grep -Fqi -- "$implementation_led_term" <<< "$highlights"; then
-    fail "README 2.1 Highlights must not expose implementation-led term: $implementation_led_term"
+    fail "README 2.2 Highlights must not expose implementation-led term: $implementation_led_term"
   fi
 done
 
 intro_line="$(awk '/^CyberCord is / { print NR; exit }' "$README")"
-highlight_line="$(awk '$0 == "## ✦ 2.1 Highlights" { print NR; exit }' "$README")"
+highlight_line="$(awk '$0 == "## ✦ 2.2 Highlights" { print NR; exit }' "$README")"
 why_line="$(awk '$0 == "## ✦ Why CyberCord" { print NR; exit }' "$README")"
 [[ -n "$intro_line" ]] || fail "README product introduction is missing"
 [[ -n "$why_line" ]] || fail "README Why CyberCord heading is missing"
 [[ "$intro_line" -lt "$highlight_line" && "$highlight_line" -lt "$why_line" ]] || \
-  fail "2.1 Highlights must appear after the product introduction and before Why CyberCord"
+  fail "2.2 Highlights must appear after the product introduction and before Why CyberCord"
 
 for required_phrase in \
-  'No client changes are needed: 2.1.5 is a server update.' \
+  '2.2.0 is a server/WebUI update.' \
+  'Manage CyberCord servers' \
+  'separate account on each target server' \
+  'saved connection list belongs to your home-server account' \
+  'home server relays the selected server' \
+  'Switching servers leaves current voice and stops screen/camera sharing' \
+  'Removing a connection does not delete the remote account' \
+  'Remembered sign-ins are optional and encrypted on the home server' \
+  'both servers must be trusted' \
+  'not federated rooms, chat, or shared media' \
+  'Private LAN destinations require operator-approved CIDRs' \
+  'internal-only backend network blocks outbound connections by default' \
+  'CYBERCORD_CONNECTED_SERVER_ALLOWED_CIDRS' \
+  'connected-servers.key' \
+  'native-only, not a browser audio fix' \
+  'optional engineering work, not an upstream mobile release' \
+  'same account joins voice on another device' \
+  'both devices stay signed in' \
+  'Saved-server relay handoff is not yet qualified' \
+  'Settings → Server overview → Server icon' \
+  'icon is publicly readable' \
   'The Meetings Release' \
   'zero-friction, private, self-hosted replacement for ordinary meeting products' \
   'guests join with only a display name' \
@@ -172,8 +188,8 @@ for required_phrase in \
   'Settings → Notifications' \
   'browser/OS notifications' \
   'app, tab, PWA, or desktop shell is running' \
-  'CyberCord does not provide closed-app push notifications' \
-  'server binary defaults the advanced 2.1.5 voice-resilience gates to `false`' \
+  'The browser/desktop interface does not provide closed-app push notifications' \
+  'server binary defaults the advanced voice-resilience gates to `false`' \
   'Compose stack and `docker run` example set them to `true` explicitly' \
   'Windows/Linux desktop v2.0.0 and macOS v0.1.2 downloads remain unchanged' \
   'CYBERCORD_PUBLIC_ORIGIN' \
@@ -188,13 +204,15 @@ for required_phrase in \
   'does not provide built-in encryption at rest' \
   'This does not mean zero external connections' \
   'Windows and Linux downloads are **unsigned**'; do
-  require_literal "$required_phrase" "2.1.5 user-facing release detail"
+  require_literal "$required_phrase" "2.2.0 user-facing release detail"
 done
 
 for obsolete_claim in \
   'Voice protection can still remain visible for 30–60 seconds' \
   'permanently deleted' \
-  'old conversations stop existing'; do
+  'old conversations stop existing' \
+  'CyberCord does not provide closed-app push notifications' \
+  '2.1.5'; do
   if grep -Fq -- "$obsolete_claim" "$README"; then
     fail "README must not retain obsolete behavior or overpromise erasure: $obsolete_claim"
   fi
@@ -223,11 +241,14 @@ done
 macos_release_base='https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2'
 require_literal "$macos_release_base/CyberCord-Desktop-macOS-Apple-Silicon.dmg" "the retained macOS DMG URL"
 require_literal "$macos_release_base/CyberCord-Desktop-macOS-Apple-Silicon.zip" "the retained macOS ZIP URL"
-if ! grep -Eqi -- 'macOS.*unchanged[[:space:]]+for[[:space:]]+2\.1|unchanged[[:space:]]+for[[:space:]]+2\.1.*macOS' "$README"; then
-  fail "README must label the macOS client unchanged for 2.1"
+require_literal 'Developer ID signed and notarized' 'the retained macOS signing status'
+require_literal "$release_base/SHA256SUMS.txt" 'the original Windows/Linux checksums'
+require_literal "$macos_release_base/SHA256SUMS.txt" 'the original macOS checksums'
+if ! grep -Eqi -- 'macOS.*unchanged[[:space:]]+for[[:space:]]+2\.2|unchanged[[:space:]]+for[[:space:]]+2\.2.*macOS' "$README"; then
+  fail "README must label the macOS client unchanged for 2.2"
 fi
-if grep -Eqi -- 'releases/download/v2\.1\.5/.*CyberCord-Desktop|CyberCord-Desktop[^[:cntrl:]]*2\.1\.5' "$README"; then
-  fail "README must not copy or relabel desktop downloads as v2.1.5"
+if grep -Eqi -- 'releases/download/v2\.2\.0/.*CyberCord-Desktop|CyberCord-Desktop[^[:cntrl:]]*2\.2\.0' "$README"; then
+  fail "README must not copy or relabel desktop downloads as v2.2.0"
 fi
 
 server_image='ghcr.io/ramborogers/cybercord-server'
@@ -236,12 +257,12 @@ versioned_count="$(printf '%s\n' "$versioned_references" | awk 'NF { count++ } E
 [[ "$versioned_count" == "3" ]] || fail "README must contain exactly three versioned server image references"
 while IFS= read -r versioned_reference; do
   [[ -z "$versioned_reference" ]] && continue
-  [[ "$versioned_reference" == "$server_image:2.1.5" ]] || \
-    fail "README server image reference must use v2.1.5: $versioned_reference"
+  [[ "$versioned_reference" == "$server_image:2.2.0" ]] || \
+    fail "README server image reference must use v2.2.0: $versioned_reference"
 done <<< "$versioned_references"
 
 if ! grep -Eqi -- 'latest[^[:cntrl:]]*(tracks?|means|refers[[:space:]]+to|points[[:space:]]+to|is)[^[:cntrl:]]*newest[^[:cntrl:]]*verified[^[:cntrl:]]*public[^[:cntrl:]]*server[[:space:]-]+release' "$README"; then
   fail "README must state that latest tracks the newest verified public server release"
 fi
 
-printf 'PASS: README exposes the public CyberCord v2.1.5 server-only release contract\n'
+printf 'PASS: README exposes the public CyberCord v2.2.0 server-only release contract\n'
