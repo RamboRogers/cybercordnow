@@ -93,20 +93,19 @@ highlight_bullet_count="$(awk '/^[-*+][[:space:]]+/ { count++ } END { print coun
 [[ "$highlight_bullet_count" == "7" ]] || \
   fail "README 2.2 Highlights must contain exactly seven bullet entries"
 
-require_highlight_bullet "account-owned server connections, separate sign-in, and no federation" \
-  'Server connection manager' 'account' 'separate sign-in' 'not federation'
+require_highlight_bullet "meetings from saved servers, separate sign-in, original invite host, and no federation" \
+  'Meetings on saved servers' 'separate sign-in' 'links open on the server hosting the meeting' 'not federation'
 
 require_highlight_bullet "mobile same-account voice handoff without ending either login" \
   'Mobile voice handoff' 'same account' 'another device' 'without signing either device out' \
   'direct connection' 'same room'
 
-require_highlight_bullet "server icons and existing member account controls" \
-  'Server icons and account controls' 'owners and administrators' \
-  'invitations' 'provisional accounts' 'suspension' 're-enrollment'
+require_highlight_bullet "optional authenticator-app protection and recovery" \
+  'Optional two-factor authentication' 'authenticator app' 'one-time recovery codes'
 
 require_highlight_bullet "link-based meetings, creator End, and the encryption boundary" \
   'The Meetings Release' 'display name' 'creator' 'End' \
-  'encrypted in transit' 'not end-to-end encrypted'
+  'encrypted in transit' 'not end-to-end encrypted' 'Multi-camera view' 'speaking indicators'
 
 require_highlight_bullet "member appearance themes and continuity" \
   'Eleven complete themes' 'Settings[[:space:]]+→[[:space:]]+Appearance' \
@@ -114,7 +113,7 @@ require_highlight_bullet "member appearance themes and continuity" \
 
 require_highlight_bullet "combined voice controls, diagnostics, and recovery" \
   'Opus' '12[[:space:]]*kbps' 'Auto' 'CPU[[:space:]]+Light' \
-  'diagnostics' '(recovery|recover)' 'mute/deafen'
+  'diagnostics' '(recovery|recover)' 'mute/deafen' 'after sleep' 'false join/leave'
 require_highlight_bullet "combined social features and opt-in browser/OS notifications" \
   'accessible unread' 'counts' '@username' 'opt-in' 'browser/OS notifications'
 
@@ -148,7 +147,7 @@ why_line="$(awk '$0 == "## ✦ Why CyberCord" { print NR; exit }' "$README")"
   fail "2.2 Highlights must appear after the product introduction and before Why CyberCord"
 
 for required_phrase in \
-  '2.2.0 is a server/WebUI update.' \
+  '2.2.1 is a server/WebUI update.' \
   'Manage CyberCord servers' \
   'separate account on each target server' \
   'saved connection list belongs to your home-server account' \
@@ -198,13 +197,16 @@ for required_phrase in \
   'not synchronized across devices' \
   'CyberCord is not end-to-end encrypted' \
   'Argon2id and per-password salts' \
-  'Built-in MFA/2FA is not currently provided' \
+  'Settings → Security' \
+  'one-time recovery codes' \
+  'keep `totp.key` with the database' \
+  'Do not downgrade to a build that does not enforce enrolled 2FA' \
   'soft delete, not an immediate database purge' \
   '90-day retention limit' \
   'does not provide built-in encryption at rest' \
   'This does not mean zero external connections' \
   'Windows and Linux downloads are **unsigned**'; do
-  require_literal "$required_phrase" "2.2.0 user-facing release detail"
+  require_literal "$required_phrase" "2.2.1 user-facing release detail"
 done
 
 for obsolete_claim in \
@@ -212,6 +214,7 @@ for obsolete_claim in \
   'permanently deleted' \
   'old conversations stop existing' \
   'CyberCord does not provide closed-app push notifications' \
+  'Built-in MFA/2FA is not currently provided' \
   '2.1.5'; do
   if grep -Fq -- "$obsolete_claim" "$README"; then
     fail "README must not retain obsolete behavior or overpromise erasure: $obsolete_claim"
@@ -247,8 +250,8 @@ require_literal "$macos_release_base/SHA256SUMS.txt" 'the original macOS checksu
 if ! grep -Eqi -- 'macOS.*unchanged[[:space:]]+for[[:space:]]+2\.2|unchanged[[:space:]]+for[[:space:]]+2\.2.*macOS' "$README"; then
   fail "README must label the macOS client unchanged for 2.2"
 fi
-if grep -Eqi -- 'releases/download/v2\.2\.0/.*CyberCord-Desktop|CyberCord-Desktop[^[:cntrl:]]*2\.2\.0' "$README"; then
-  fail "README must not copy or relabel desktop downloads as v2.2.0"
+if grep -Eqi -- 'releases/download/v2\.2\.[01]/.*CyberCord-Desktop|CyberCord-Desktop[^[:cntrl:]]*2\.2\.[01]' "$README"; then
+  fail "README must not copy or relabel desktop downloads as v2.2.0 or v2.2.1"
 fi
 
 server_image='ghcr.io/ramborogers/cybercord-server'
@@ -257,12 +260,12 @@ versioned_count="$(printf '%s\n' "$versioned_references" | awk 'NF { count++ } E
 [[ "$versioned_count" == "3" ]] || fail "README must contain exactly three versioned server image references"
 while IFS= read -r versioned_reference; do
   [[ -z "$versioned_reference" ]] && continue
-  [[ "$versioned_reference" == "$server_image:2.2.0" ]] || \
-    fail "README server image reference must use v2.2.0: $versioned_reference"
+  [[ "$versioned_reference" == "$server_image:2.2.1" ]] || \
+    fail "README server image reference must use v2.2.1: $versioned_reference"
 done <<< "$versioned_references"
 
 if ! grep -Eqi -- 'latest[^[:cntrl:]]*(tracks?|means|refers[[:space:]]+to|points[[:space:]]+to|is)[^[:cntrl:]]*newest[^[:cntrl:]]*verified[^[:cntrl:]]*public[^[:cntrl:]]*server[[:space:]-]+release' "$README"; then
   fail "README must state that latest tracks the newest verified public server release"
 fi
 
-printf 'PASS: README exposes the public CyberCord v2.2.0 server-only release contract\n'
+printf 'PASS: README exposes the public CyberCord v2.2.1 server-only release contract\n'

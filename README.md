@@ -22,18 +22,18 @@ Keep your community on infrastructure you control. Room history can expire on a 
 
 ## ✦ 2.2 Highlights
 
-**2.2.0 is a server/WebUI update.** Upgrade your server, then reload browser/PWA tabs
+**2.2.1 is a server/WebUI update.** Upgrade your server, then reload browser/PWA tabs
 or restart desktop shells to load the updated interface. Windows/Linux desktop v2.0.0 and macOS v0.1.2 downloads remain unchanged.
 
-- **Server connection manager** — keep an account-owned list of CyberCord servers and switch workspaces with a separate sign-in on each server. Remembering a sign-in is optional. This is convenient server-to-server access, not federation.
+- **Meetings on saved servers** — start an instant meeting on the selected server with a separate sign-in. Guest links open on the server hosting the meeting. This is not federation.
+- **Optional two-factor authentication** — protect your sign-in with an authenticator app and keep one-time recovery codes in a safe place.
+- **Voice control and quiet recovery** — connections recover more reliably after sleep or network interruptions, with fewer false join/leave announcements. Auto Opus, fixed 12 kbps low-bandwidth mode, independent CPU Light, and live diagnostics keep your choices visible. Recovery preserves mute/deafen.
+- **The Meetings Release** — guests join with only a display name, and only the creator can End the meeting for everyone. Multi-camera view shows active cameras with presenter labels and speaking indicators. Meetings are encrypted in transit, not end-to-end encrypted.
 - **Mobile voice handoff** — move voice to another device using the same account and a direct connection to the same room, including a mobile browser, without signing either device out. The previous device leaves voice instead of repeatedly reclaiming the call.
-- **Server icons and account controls** — owners and administrators can publish a shared server icon; invitations, provisional accounts, suspension, and re-enrollment keep community access manageable.
-- **The Meetings Release** — share one link; guests join with only a display name and no installation. Focus keeps shared screens easy to view, and only the creator can End the meeting for everyone. Meetings are encrypted in transit, not end-to-end encrypted.
-- **Voice control and quiet recovery** — Auto Opus, fixed 12 kbps low-bandwidth mode, independent CPU Light, and live diagnostics keep voice choices visible. Recovery preserves mute/deafen and avoids false join/leave sounds during reconnection.
 - **Eleven complete themes** — Settings → Appearance is available to every member, with dark and light choices, clearer labeled controls, visible keyboard focus, and reduced-motion support. Switching themes keeps voice, sharing, and unsent drafts intact.
 - **Social activity without the noise** — accessible unread counts and shimmer, `@username` completion, directed mentions, and opt-in browser/OS notifications help you follow conversations. Browser/desktop alerts require permission and a running app.
 
-**Native mobile caveat:** The separate native iOS speech-buffer fix preserves complete microphone batches in a bounded buffer. It is native-only, not a browser audio fix, and is not delivered by this server update. Version 2.2.0 includes no iOS/iPadOS binary, App Store/TestFlight distribution, or configured APNs service. Integrating native source is optional engineering work, not an upstream mobile release.
+**Native mobile caveat:** The separate native iOS speech-buffer fix preserves complete microphone batches in a bounded buffer. It is native-only, not a browser audio fix, and is not delivered by this server update. This release includes no iOS/iPadOS binary, App Store/TestFlight distribution, or configured APNs service. Integrating native source is optional engineering work, not an upstream mobile release.
 
 Voice starts at normal quality without a bitrate ramp and can recover more promptly after verified healthy audio. Automatic audio adjustment and fixed Low bandwidth do not pause screen/camera sharing or attachment uploads. The old automatic “Protecting audio” control state is removed; stream details retain useful diagnostics. Automated and synthetic-browser results are not a physical-device, acoustic, Wi-Fi, or long-duration performance guarantee.
 
@@ -98,7 +98,7 @@ docker run -d \
   -e CYBERCORD_VOICE_RESILIENCE_ENABLED=true \
   -e CYBERCORD_VOICE_WORKER_ENABLED=true \
   -e CYBERCORD_VOICE_FEEDBACK_ENABLED=true \
-  ghcr.io/ramborogers/cybercord-server:2.2.0
+  ghcr.io/ramborogers/cybercord-server:2.2.1
 ```
 
 1. Open <http://localhost:8080>.
@@ -144,7 +144,7 @@ Edit `.env` and set at least:
 ```dotenv
 CYBERCORD_DOMAIN=chat.example.com
 ACME_EMAIL=you@example.com
-CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.0
+CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.1
 CYBERCORD_VOICE_RESILIENCE_ENABLED=true
 CYBERCORD_VOICE_WORKER_ENABLED=true
 CYBERCORD_VOICE_FEEDBACK_ENABLED=true
@@ -191,11 +191,11 @@ docker compose pull
 docker compose up -d
 ```
 
-The immutable, versioned `ghcr.io/ramborogers/cybercord-server:2.2.0` tag is recommended for repeatable deployments. `ghcr.io/ramborogers/cybercord-server:latest` tracks the newest verified public server release.
+The immutable, versioned `ghcr.io/ramborogers/cybercord-server:2.2.1` tag is recommended for repeatable deployments. `ghcr.io/ramborogers/cybercord-server:latest` tracks the newest verified public server release.
 
 View status and logs with `docker compose ps` and `docker compose logs`. `docker compose down` removes the containers and networks but preserves the named data and certificate volumes. **Do not run `docker compose down -v` unless you intend to delete the CyberCord database and Caddy's TLS state.**
 
-The server keeps its SQLite database and uploaded media under `/var/lib/cybercord`. Back up the whole directory consistently (stop the server for a simple cold backup), not just the database file. Keep deployment configuration and Caddy certificate state separately; browser preferences and desktop credentials live on each device. Protect backups as sensitive data and set a retention policy for them too.
+The server keeps its SQLite database and uploaded media under `/var/lib/cybercord`. Back up the whole directory consistently (stop the server for a simple cold backup), not just the database file. After upgrading, keep `totp.key` with the database so enrolled accounts can still use 2FA after a restore. Do not downgrade to a build that does not enforce enrolled 2FA. Keep deployment configuration and Caddy certificate state separately; browser preferences and desktop credentials live on each device. Protect backups as sensitive data and set a retention policy for them too.
 
 <p align="center">
   <img src="media/screenshots/app-server.jpg" alt="Server overview dashboard" width="860">
@@ -261,6 +261,8 @@ The first incoming shared screen fills the compact viewer automatically while pr
 
 Meetings require your public HTTPS origin, secure cookies, and `CYBERCORD_MEETINGS_ENABLED=true`; changing the image alone does not enable them. They are encrypted in transit, not end-to-end encrypted.
 
+When a saved server is selected and supports meetings, **Start meeting** creates the meeting there, not on your home server. Guest links open directly on the hosting server, which guests must be able to reach. Multi-camera view shows active cameras side by side, with speaking indicators and click-to-focus. Each person can still publish one visual share at a time.
+
 ### Audio controls
 
 Open **Settings → Audio → Voice bandwidth**:
@@ -299,7 +301,7 @@ Themes cover the workspace and controls, not just an accent color. Your choice i
 
 ### What CyberCord protects
 
-- **Accounts:** passwords are hashed with Argon2id and per-password salts; session tokens are opaque random values stored as digests on the server. Login/enrollment/password endpoints have bounded rate limits. Password changes and account suspension/re-enrollment invalidate existing access. Built-in MFA/2FA is not currently provided; use strong unique passwords.
+- **Accounts:** passwords are hashed with Argon2id and per-password salts; session tokens are opaque random values stored as digests on the server. Login/enrollment/password endpoints have bounded rate limits. Password changes and account suspension/re-enrollment invalidate existing access. Use strong unique passwords and optionally enable authenticator-app 2FA under **Settings → Security**. Store the one-time recovery codes safely. Sign-in on a saved server can ask for that server's code; enable 2FA on each account you want to protect. This release does not add 2FA sign-in to separate native mobile clients.
 - **Browser sessions:** HttpOnly, SameSite session cookies, CSRF checks for authenticated changes, same-origin WebSocket checks, and a Content Security Policy help protect the app boundary. For internet use, enable HTTPS and `CYBERCORD_SECURE_COOKIES=true` as the included Compose stack does. Sessions do not expire automatically by default; sign out on shared devices or configure a bounded lifetime. These defenses are not a security certification or a substitute for a patched host/browser.
 - **Community access:** registration is invite-only by default after the first account claims ownership. Claim a new server before exposing it to untrusted visitors. Invitations are single-use and expire after 24 hours. Private rooms require explicit membership; messages, attachments and live media are authenticated and room-scoped. A room labeled public is available to server members, not anonymous internet users. Private-room membership does not hide content from the machine's operator.
 - **Deployment:** the public server image runs as a non-root user. The provided Compose stack exposes only Caddy's edge ports, isolates CyberCord on an internal backend network, and trusts only Caddy's fixed address for forwarded client IPs. Keep port 8080 private, trust only your actual proxies, restrict host/data access, apply updates, and back up before upgrades.
@@ -320,7 +322,7 @@ Microphone/camera/screen access uses browser/OS permissions. Browser/OS notifica
 
 ## ✦ Optional Client Binaries
 
-The browser interface is all you need — including the account-owned server connection manager. Optional native desktop clients also provide their own local server picker and OS-keychain credential vault with auto-login; this is separate from sign-ins remembered by the server. Point one at any CyberCord server you trust, yours or a friend's. CyberCord 2.2.0 is a server/WebUI update: update the server, then reload the browser/PWA or restart the desktop shell so it pulls the current interface. No desktop installers are rebuilt or relabeled, and no native mobile binary is distributed with this release.
+The browser interface is all you need — including the account-owned server connection manager. Optional native desktop clients also provide their own local server picker and OS-keychain credential vault with auto-login; this is separate from sign-ins remembered by the server. Point one at any CyberCord server you trust, yours or a friend's. CyberCord 2.2.1 is a server/WebUI update: update the server, then reload the browser/PWA or restart the desktop shell so it pulls the current interface. No desktop installers are rebuilt or relabeled, and no native mobile binary is distributed with this release.
 
 | Platform | Download | Notes |
 |---|---|---|
@@ -329,7 +331,7 @@ The browser interface is all you need — including the account-owned server con
 | Debian / Ubuntu (amd64) | [DEB](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Debian-amd64.deb) | **Unchanged for 2.2** — native Debian v2.0.0 package |
 | Arch Linux (x86_64) | [PKG.TAR.ZST](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Arch-x86_64.pkg.tar.zst) | **Unchanged for 2.2** — native Arch v2.0.0 package |
 
-Release matrix: server/WebUI 2.2.0; Windows/Linux desktop [`v2.0.0`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.0.0) unchanged; macOS [`v0.1.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v0.1.2) retained. [Windows/Linux v2.0.0 SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/SHA256SUMS.txt) · [Prior macOS SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/SHA256SUMS.txt)
+Release matrix: server/WebUI 2.2.1; Windows/Linux desktop [`v2.0.0`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.0.0) unchanged; macOS [`v0.1.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v0.1.2) retained. [Windows/Linux v2.0.0 SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/SHA256SUMS.txt) · [Prior macOS SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/SHA256SUMS.txt)
 
 First launch: **Servers → Add Server…**, enter your server URL, Connect.
 
