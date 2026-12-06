@@ -22,8 +22,10 @@ Keep your community on infrastructure you control. Room history can expire on a 
 
 ## ✦ 2.2 Highlights
 
-**2.2.1 is a server/WebUI update.** Upgrade your server, then reload browser/PWA tabs
+**2.2.2 is a server/WebUI update.** Upgrade your server, then reload browser/PWA tabs
 or restart desktop shells to load the updated interface. Windows/Linux desktop v2.0.0 and macOS v0.1.2 downloads remain unchanged.
+
+**Why upgrade: Enhancements and fixes for screen sharing continuity.** Keep video playing when switching to Focus, open optimized streams and local previews in a separate window, and recover more reliably after brief interruptions. Camera and screen tiles stay in place as their details update.
 
 - **Meetings on saved servers** — start an instant meeting on the selected server with a separate sign-in. Guest links open on the server hosting the meeting. This is not federation.
 - **Optional two-factor authentication** — protect your sign-in with an authenticator app and keep one-time recovery codes in a safe place.
@@ -98,7 +100,7 @@ docker run -d \
   -e CYBERCORD_VOICE_RESILIENCE_ENABLED=true \
   -e CYBERCORD_VOICE_WORKER_ENABLED=true \
   -e CYBERCORD_VOICE_FEEDBACK_ENABLED=true \
-  ghcr.io/ramborogers/cybercord-server:2.2.1
+  ghcr.io/ramborogers/cybercord-server:2.2.2
 ```
 
 1. Open <http://localhost:8080>.
@@ -144,7 +146,7 @@ Edit `.env` and set at least:
 ```dotenv
 CYBERCORD_DOMAIN=chat.example.com
 ACME_EMAIL=you@example.com
-CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.1
+CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.2
 CYBERCORD_VOICE_RESILIENCE_ENABLED=true
 CYBERCORD_VOICE_WORKER_ENABLED=true
 CYBERCORD_VOICE_FEEDBACK_ENABLED=true
@@ -191,7 +193,7 @@ docker compose pull
 docker compose up -d
 ```
 
-The immutable, versioned `ghcr.io/ramborogers/cybercord-server:2.2.1` tag is recommended for repeatable deployments. `ghcr.io/ramborogers/cybercord-server:latest` tracks the newest verified public server release.
+The immutable, versioned `ghcr.io/ramborogers/cybercord-server:2.2.2` tag is recommended for repeatable deployments. `ghcr.io/ramborogers/cybercord-server:latest` tracks the newest verified public server release.
 
 View status and logs with `docker compose ps` and `docker compose logs`. `docker compose down` removes the containers and networks but preserves the named data and certificate volumes. **Do not run `docker compose down -v` unless you intend to delete the CyberCord database and Caddy's TLS state.**
 
@@ -322,7 +324,7 @@ Microphone/camera/screen access uses browser/OS permissions. Browser/OS notifica
 
 ## ✦ Optional Client Binaries
 
-The browser interface is all you need — including the account-owned server connection manager. Optional native desktop clients also provide their own local server picker and OS-keychain credential vault with auto-login; this is separate from sign-ins remembered by the server. Point one at any CyberCord server you trust, yours or a friend's. CyberCord 2.2.1 is a server/WebUI update: update the server, then reload the browser/PWA or restart the desktop shell so it pulls the current interface. No desktop installers are rebuilt or relabeled, and no native mobile binary is distributed with this release.
+The browser interface is all you need — including the account-owned server connection manager. Optional native desktop clients also provide their own local server picker and OS-keychain credential vault with auto-login; this is separate from sign-ins remembered by the server. Point one at any CyberCord server you trust, yours or a friend's. CyberCord 2.2.2 is a server/WebUI update: update the server, then reload the browser/PWA or restart the desktop shell so it pulls the current interface. No desktop installers are rebuilt or relabeled, and no native mobile binary is distributed with this release.
 
 | Platform | Download | Notes |
 |---|---|---|
@@ -331,7 +333,7 @@ The browser interface is all you need — including the account-owned server con
 | Debian / Ubuntu (amd64) | [DEB](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Debian-amd64.deb) | **Unchanged for 2.2** — native Debian v2.0.0 package |
 | Arch Linux (x86_64) | [PKG.TAR.ZST](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Arch-x86_64.pkg.tar.zst) | **Unchanged for 2.2** — native Arch v2.0.0 package |
 
-Release matrix: server/WebUI 2.2.1; Windows/Linux desktop [`v2.0.0`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.0.0) unchanged; macOS [`v0.1.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v0.1.2) retained. [Windows/Linux v2.0.0 SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/SHA256SUMS.txt) · [Prior macOS SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/SHA256SUMS.txt)
+Release matrix: server/WebUI [`v2.2.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.2.2); Windows/Linux desktop [`v2.0.0`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.0.0) unchanged; macOS [`v0.1.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v0.1.2) retained. [Windows/Linux v2.0.0 SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/SHA256SUMS.txt) · [Prior macOS SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/SHA256SUMS.txt)
 
 First launch: **Servers → Add Server…**, enter your server URL, Connect.
 
