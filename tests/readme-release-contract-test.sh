@@ -147,8 +147,9 @@ why_line="$(awk '$0 == "## ✦ Why CyberCord" { print NR; exit }' "$README")"
   fail "2.2 Highlights must appear after the product introduction and before Why CyberCord"
 
 for required_phrase in \
-  '2.2.2 is a server/WebUI update.' \
-  'Enhancements and fixes for screen sharing continuity' \
+  '2.2.3 is a server/WebUI update.' \
+  'Screen sharing auto-recovery' \
+  'without starting capture again' \
   'Manage CyberCord servers' \
   'separate account on each target server' \
   'saved connection list belongs to your home-server account' \
@@ -187,11 +188,10 @@ for required_phrase in \
   'rate-limited ding' \
   'Settings → Notifications' \
   'browser/OS notifications' \
-  'app, tab, PWA, or desktop shell is running' \
-  'The browser/desktop interface does not provide closed-app push notifications' \
+  'browser tab or PWA is running' \
+  'The WebUI does not provide closed-app push notifications' \
   'server binary defaults the advanced voice-resilience gates to `false`' \
   'Compose stack and `docker run` example set them to `true` explicitly' \
-  'Windows/Linux desktop v2.0.0 and macOS v0.1.2 downloads remain unchanged' \
   'CYBERCORD_PUBLIC_ORIGIN' \
   'CYBERCORD_MEETINGS_ENABLED=true' \
   'do not pause screen/camera sharing or attachment uploads' \
@@ -205,9 +205,8 @@ for required_phrase in \
   'soft delete, not an immediate database purge' \
   '90-day retention limit' \
   'does not provide built-in encryption at rest' \
-  'This does not mean zero external connections' \
-  'Windows and Linux downloads are **unsigned**'; do
-  require_literal "$required_phrase" "2.2.2 user-facing release detail"
+  'This does not mean zero external connections'; do
+  require_literal "$required_phrase" "2.2.3 user-facing release detail"
 done
 
 for obsolete_claim in \
@@ -233,27 +232,12 @@ for internal_term in \
   fi
 done
 
-release_base='https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0'
-for public_artifact in \
-  'CyberCord-Desktop-Windows-x64-setup.exe' \
-  'CyberCord-Desktop-Windows-x64.msi' \
-  'CyberCord-Desktop-Debian-amd64.deb' \
-  'CyberCord-Desktop-Arch-x86_64.pkg.tar.zst'; do
-  require_literal "$release_base/$public_artifact" "the retained public v2.0.0 artifact URL"
+require_literal 'https://github.com/RamboRogers/cybercordnow/releases/tag/v2.2.3' 'the current server release link'
+for docs_file in "$README" "$ROOT/media/README.md"; do
+  if grep -Eqi -- 'CyberCord-Desktop|desktop[[:space:]]+(client|app|shell|webview|installer|auto-login|credentials)|browser/desktop|optional client binaries|releases/(tag|download)/v(0\.1\.2|2\.0\.0)' "$docs_file"; then
+    fail "public docs must not advertise downloadable clients: ${docs_file#"$ROOT/"}"
+  fi
 done
-
-macos_release_base='https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2'
-require_literal "$macos_release_base/CyberCord-Desktop-macOS-Apple-Silicon.dmg" "the retained macOS DMG URL"
-require_literal "$macos_release_base/CyberCord-Desktop-macOS-Apple-Silicon.zip" "the retained macOS ZIP URL"
-require_literal 'Developer ID signed and notarized' 'the retained macOS signing status'
-require_literal "$release_base/SHA256SUMS.txt" 'the original Windows/Linux checksums'
-require_literal "$macos_release_base/SHA256SUMS.txt" 'the original macOS checksums'
-if ! grep -Eqi -- 'macOS.*unchanged[[:space:]]+for[[:space:]]+2\.2|unchanged[[:space:]]+for[[:space:]]+2\.2.*macOS' "$README"; then
-  fail "README must label the macOS client unchanged for 2.2"
-fi
-if grep -Eqi -- 'releases/download/v2\.2\.[012]/.*CyberCord-Desktop|CyberCord-Desktop[^[:cntrl:]]*2\.2\.[012]' "$README"; then
-  fail "README must not copy or relabel desktop downloads as v2.2 server updates"
-fi
 
 server_image='ghcr.io/ramborogers/cybercord-server'
 versioned_references="$(grep -Eo -- "$server_image:[0-9]+\\.[0-9]+\\.[0-9]+" "$README" || true)"
@@ -261,12 +245,12 @@ versioned_count="$(printf '%s\n' "$versioned_references" | awk 'NF { count++ } E
 [[ "$versioned_count" == "3" ]] || fail "README must contain exactly three versioned server image references"
 while IFS= read -r versioned_reference; do
   [[ -z "$versioned_reference" ]] && continue
-  [[ "$versioned_reference" == "$server_image:2.2.2" ]] || \
-    fail "README server image reference must use v2.2.2: $versioned_reference"
+  [[ "$versioned_reference" == "$server_image:2.2.3" ]] || \
+    fail "README server image reference must use v2.2.3: $versioned_reference"
 done <<< "$versioned_references"
 
 if ! grep -Eqi -- 'latest[^[:cntrl:]]*(tracks?|means|refers[[:space:]]+to|points[[:space:]]+to|is)[^[:cntrl:]]*newest[^[:cntrl:]]*verified[^[:cntrl:]]*public[^[:cntrl:]]*server[[:space:]-]+release' "$README"; then
   fail "README must state that latest tracks the newest verified public server release"
 fi
 
-printf 'PASS: README exposes the public CyberCord v2.2.2 server-only release contract\n'
+printf 'PASS: README exposes the public CyberCord v2.2.3 server-only release contract\n'

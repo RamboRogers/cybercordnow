@@ -9,7 +9,6 @@ media/
 ├── screenshots/          # Feature captures used in README
 │   ├── app-lobby.jpg         # Main workspace: rooms, voice, chat, members (HERO)
 │   ├── app-claim.jpg         # First-run owner claim form
-│   ├── app-servers.jpg       # Desktop client server picker and connection controls
 │   ├── app-screenshare.jpg   # Live screen share / media stage
 │   ├── app-server.jpg        # Server overview dashboard (owner/admin)
 │   ├── app-invite.jpg        # Invite links + member management
@@ -24,11 +23,10 @@ media/
 
 - Screenshots: JPG/PNG, dark UI with neon-green accent, capture at 2x Retina.
 - Filenames: kebab-case describing feature — `app-<feature>.jpg`.
-- Desktop installers and container archives are release artifacts, not Git content. Publish them through GitHub Releases/GHCR and keep `media/releases/` empty except for `.gitkeep`.
+- Keep `media/releases/` empty except for `.gitkeep`. Publish server images through GHCR and attach release checksums and notices on GitHub.
 
 ## Publication status
 
-- [x] Capture screenshots (9 in place, indexed above)
-- [x] Publish desktop client binaries as GitHub Release assets rather than committing them
+- [x] Capture screenshots for the landing README
 - [x] Confirm license text for README (MIT — free to use at own risk)
 - [x] Confirm public server image: `ghcr.io/ramborogers/cybercord-server`

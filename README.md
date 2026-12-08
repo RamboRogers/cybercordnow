@@ -16,16 +16,15 @@
   <img src="media/screenshots/app-lobby.jpg" alt="CyberCord workspace — rooms, voice, and chat" width="860">
 </p>
 
-CyberCord is a self-hosted room and meetings platform that runs in **a single container from a single self-contained binary**. `docker run` it, open the URL, claim it — that's the whole setup. It serves its own interface to desktop and mobile browsers, offers optional native desktop clients, and carries text, files, voice, video, and meetings through **one HTTPS endpoint**.
+CyberCord is a self-hosted room and meetings platform that runs in **a single container from a single self-contained binary**. `docker run` it, open the URL, claim it — that's the whole setup. It serves its own browser interface and carries text, files, voice, video, and meetings through **one HTTPS endpoint**.
 
 Keep your community on infrastructure you control. Room history can expire on a timer, and CyberCord does not record live voice or screen/camera shares. Self-hosting is a trust choice, not end-to-end encryption: see [Security and privacy](#-security-and-privacy) for the protections and their limits.
 
 ## ✦ 2.2 Highlights
 
-**2.2.2 is a server/WebUI update.** Upgrade your server, then reload browser/PWA tabs
-or restart desktop shells to load the updated interface. Windows/Linux desktop v2.0.0 and macOS v0.1.2 downloads remain unchanged.
+**2.2.3 is a server/WebUI update.** Upgrade your server, then reload the browser or PWA. See the [v2.2.3 release notes](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.2.3).
 
-**Why upgrade: Enhancements and fixes for screen sharing continuity.** Keep video playing when switching to Focus, open optimized streams and local previews in a separate window, and recover more reliably after brief interruptions. Camera and screen tiles stay in place as their details update.
+**Why upgrade: Screen sharing auto-recovery.** An active share can reconnect after a network interruption or server restart without starting capture again, as long as you still have access to the room and your browser is still capturing. Video playback also recovers more reliably after brief interruptions.
 
 - **Meetings on saved servers** — start an instant meeting on the selected server with a separate sign-in. Guest links open on the server hosting the meeting. This is not federation.
 - **Optional two-factor authentication** — protect your sign-in with an authenticator app and keep one-time recovery codes in a safe place.
@@ -33,7 +32,7 @@ or restart desktop shells to load the updated interface. Windows/Linux desktop v
 - **The Meetings Release** — guests join with only a display name, and only the creator can End the meeting for everyone. Multi-camera view shows active cameras with presenter labels and speaking indicators. Meetings are encrypted in transit, not end-to-end encrypted.
 - **Mobile voice handoff** — move voice to another device using the same account and a direct connection to the same room, including a mobile browser, without signing either device out. The previous device leaves voice instead of repeatedly reclaiming the call.
 - **Eleven complete themes** — Settings → Appearance is available to every member, with dark and light choices, clearer labeled controls, visible keyboard focus, and reduced-motion support. Switching themes keeps voice, sharing, and unsent drafts intact.
-- **Social activity without the noise** — accessible unread counts and shimmer, `@username` completion, directed mentions, and opt-in browser/OS notifications help you follow conversations. Browser/desktop alerts require permission and a running app.
+- **Social activity without the noise** — accessible unread counts and shimmer, `@username` completion, directed mentions, and opt-in browser/OS notifications help you follow conversations. Alerts require permission and an open browser tab or PWA.
 
 **Native mobile caveat:** The separate native iOS speech-buffer fix preserves complete microphone batches in a bounded buffer. It is native-only, not a browser audio fix, and is not delivered by this server update. This release includes no iOS/iPadOS binary, App Store/TestFlight distribution, or configured APNs service. Integrating native source is optional engineering work, not an upstream mobile release.
 
@@ -50,12 +49,12 @@ Voice starts at normal quality without a bitrate ramp and can recover more promp
 | 🧑‍💻 **Local** | Your server, your hardware, your data. No CyberCord cloud account or vendor analytics service required |
 | 📦 **Tiny** | One container, one self-contained Go binary, embedded browser UI — pure-Go SQLite, no external database |
 | 🔌 **One endpoint** | One HTTPS endpoint carries text, files, voice, video, and screen share through Caddy or another WebSocket-capable reverse proxy |
-| 🖥️ **Easy to use** | Built-in desktop/mobile browser interface; optional native desktop clients point at your server |
+| 🖥️ **Easy to use** | Open your server in a browser on a computer, tablet, or phone |
 
 ## ✦ Key Features
 
 - **The Meetings Release** — a zero-friction, private, self-hosted replacement for ordinary meeting products: link plus display name, automatic focused screen viewing, and creator-only secure End
-- **Rooms with multiple webcams and desktop streaming users at once**
+- **Rooms with multiple cameras and screen shares at once**
 - **Text chat with rich media and directed mentions** — video, files, images, emoji reactions, accessible unread counts, and `@username` room-member completion
 - **Rooms with privacy settings** — public or private with explicit membership lists
 - **Dissolving chat** — auto-delete messages after X hours or days, attachments included
@@ -100,7 +99,7 @@ docker run -d \
   -e CYBERCORD_VOICE_RESILIENCE_ENABLED=true \
   -e CYBERCORD_VOICE_WORKER_ENABLED=true \
   -e CYBERCORD_VOICE_FEEDBACK_ENABLED=true \
-  ghcr.io/ramborogers/cybercord-server:2.2.2
+  ghcr.io/ramborogers/cybercord-server:2.2.3
 ```
 
 1. Open <http://localhost:8080>.
@@ -113,7 +112,7 @@ The localhost binding is deliberately not public. Browser microphone, camera, an
 
 The included [`compose.yaml`](compose.yaml) runs CyberCord behind [Caddy](https://caddyserver.com/). Caddy obtains and renews a public TLS certificate, redirects HTTP to HTTPS, and proxies CyberCord's HTTP and WebSocket traffic. CyberCord's internal port `8080` is **not** published to your network or the internet.
 
-The current server image targets Linux x86-64 (`linux/amd64`). It runs natively on standard Intel/AMD Linux hosts and through Docker Desktop's built-in emulation on Apple Silicon Macs.
+The server image targets Linux x86-64 (`linux/amd64`). It runs natively on Intel/AMD Linux hosts. On Apple Silicon Macs, use a Docker runtime with `linux/amd64` emulation.
 
 #### 1. Point a domain at your home
 
@@ -146,7 +145,7 @@ Edit `.env` and set at least:
 ```dotenv
 CYBERCORD_DOMAIN=chat.example.com
 ACME_EMAIL=you@example.com
-CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.2
+CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.3
 CYBERCORD_VOICE_RESILIENCE_ENABLED=true
 CYBERCORD_VOICE_WORKER_ENABLED=true
 CYBERCORD_VOICE_FEEDBACK_ENABLED=true
@@ -193,11 +192,11 @@ docker compose pull
 docker compose up -d
 ```
 
-The immutable, versioned `ghcr.io/ramborogers/cybercord-server:2.2.2` tag is recommended for repeatable deployments. `ghcr.io/ramborogers/cybercord-server:latest` tracks the newest verified public server release.
+The immutable, versioned `ghcr.io/ramborogers/cybercord-server:2.2.3` tag is recommended for repeatable deployments. `ghcr.io/ramborogers/cybercord-server:latest` tracks the newest verified public server release.
 
 View status and logs with `docker compose ps` and `docker compose logs`. `docker compose down` removes the containers and networks but preserves the named data and certificate volumes. **Do not run `docker compose down -v` unless you intend to delete the CyberCord database and Caddy's TLS state.**
 
-The server keeps its SQLite database and uploaded media under `/var/lib/cybercord`. Back up the whole directory consistently (stop the server for a simple cold backup), not just the database file. After upgrading, keep `totp.key` with the database so enrolled accounts can still use 2FA after a restore. Do not downgrade to a build that does not enforce enrolled 2FA. Keep deployment configuration and Caddy certificate state separately; browser preferences and desktop credentials live on each device. Protect backups as sensitive data and set a retention policy for them too.
+The server keeps its SQLite database and uploaded media under `/var/lib/cybercord`. Back up the whole directory consistently (stop the server for a simple cold backup), not just the database file. After upgrading, keep `totp.key` with the database so enrolled accounts can still use 2FA after a restore. Do not downgrade to a build that does not enforce enrolled 2FA. Keep deployment configuration and Caddy certificate state separately; browser preferences live on each device. Protect backups as sensitive data and set a retention policy for them too.
 
 <p align="center">
   <img src="media/screenshots/app-server.jpg" alt="Server overview dashboard" width="860">
@@ -281,14 +280,14 @@ Automatic reconnection no longer produces spurious “Joined voice” and “Lef
 
 Open **Settings → Appearance** as any member. Choose CyberCord Neon, Dracula, Nord, Catppuccin Mocha, Tokyo Night, Gruvbox Dark, Solarized Dark, One Light, Rosé Pine, GitHub Light, or Monokai. These are accessibility-adjusted adaptations, not a claim of affiliation with their namesakes or a complete accessibility certification.
 
-Themes cover the workspace and controls, not just an accent color. Your choice is saved per account/server in the current browser or desktop webview; it is **not synchronized across devices**. Switching themes does not restart voice or sharing and keeps unsent drafts. You can dismiss the lobby welcome card and restore it from Appearance.
+Themes cover the workspace and controls, not just an accent color. Your choice is saved per account/server in the current browser; it is **not synchronized across devices**. Switching themes does not restart voice or sharing and keeps unsent drafts. You can dismiss the lobby welcome card and restore it from Appearance.
 
 ### Unread, mentions, and notifications
 
 - Other rooms show an **accessible unread shimmer** plus bounded unread and mention counts; reduced-motion users still get the counts without the sweep animation.
 - Type **`@username`** in the composer to complete current-room members. Directed mentions can show a directed toast, open the exact message, and play a rate-limited ding.
 - Open **Settings → Notifications** to opt in to browser/OS notifications for mentions. The browser will ask permission, and the OS/browser may still suppress delivery.
-- Browser/desktop notifications only work while the app, tab, PWA, or desktop shell is running. The browser/desktop interface does not provide closed-app push notifications. This server release does not configure a native APNs service.
+- Browser/OS notifications only work while the browser tab or PWA is running. The WebUI does not provide closed-app push notifications. This server release does not configure a native APNs service.
 
 <p align="center">
   <img src="media/screenshots/app-audio.jpg" alt="Voice and audio settings" width="430" align="left">
@@ -320,22 +319,7 @@ CyberCord does not record or persist **live voice or screen/camera streams**. Me
 
 Core chat/media does not require a CyberCord-hosted account, advertising tracker, or vendor analytics endpoint. **This does not mean zero external connections:** link previews and thumbnails can make server-side requests to linked sites (with public-address/SSRF protections), revealing the requested URL and server IP to those sites. Opening links contacts their destination. Your chosen DNS, reverse proxy/CDN, certificate authority and hosting provider have their own visibility and policies. The badges on this GitHub README are external images, not application telemetry.
 
-Microphone/camera/screen access uses browser/OS permissions. Browser/OS notifications are opt-in and can expose message information to your OS or lock screen; review system notification settings. Appearance/audio preferences are local browser data. Optional desktop auto-login stores credentials in the OS credential vault and makes them available to the registered server origin, so connect only to servers you trust and protect your OS login. Windows and Linux downloads are **unsigned**; macOS Apple Silicon v0.1.2 is Developer ID signed and notarized. Check release SHA-256 checksums; checksums verify bytes, not a security audit.
-
-## ✦ Optional Client Binaries
-
-The browser interface is all you need — including the account-owned server connection manager. Optional native desktop clients also provide their own local server picker and OS-keychain credential vault with auto-login; this is separate from sign-ins remembered by the server. Point one at any CyberCord server you trust, yours or a friend's. CyberCord 2.2.2 is a server/WebUI update: update the server, then reload the browser/PWA or restart the desktop shell so it pulls the current interface. No desktop installers are rebuilt or relabeled, and no native mobile binary is distributed with this release.
-
-| Platform | Download | Notes |
-|---|---|---|
-| macOS (Apple Silicon) | [DMG](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/CyberCord-Desktop-macOS-Apple-Silicon.dmg) · [ZIP](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/CyberCord-Desktop-macOS-Apple-Silicon.zip) | **Unchanged for 2.2** — Developer ID signed and notarized; remains supported because it loads the current server interface at runtime |
-| Windows x64 | [Setup EXE](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Windows-x64-setup.exe) · [MSI](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Windows-x64.msi) | **Unchanged for 2.2** — Windows v2.0.0 installers |
-| Debian / Ubuntu (amd64) | [DEB](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Debian-amd64.deb) | **Unchanged for 2.2** — native Debian v2.0.0 package |
-| Arch Linux (x86_64) | [PKG.TAR.ZST](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/CyberCord-Desktop-Arch-x86_64.pkg.tar.zst) | **Unchanged for 2.2** — native Arch v2.0.0 package |
-
-Release matrix: server/WebUI [`v2.2.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.2.2); Windows/Linux desktop [`v2.0.0`](https://github.com/RamboRogers/cybercordnow/releases/tag/v2.0.0) unchanged; macOS [`v0.1.2`](https://github.com/RamboRogers/cybercordnow/releases/tag/v0.1.2) retained. [Windows/Linux v2.0.0 SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v2.0.0/SHA256SUMS.txt) · [Prior macOS SHA-256 checksums](https://github.com/RamboRogers/cybercordnow/releases/download/v0.1.2/SHA256SUMS.txt)
-
-First launch: **Servers → Add Server…**, enter your server URL, Connect.
+Microphone/camera/screen access uses browser/OS permissions. Browser/OS notifications are opt-in and can expose message information to your OS or lock screen; review system notification settings. Appearance/audio preferences are local browser data. Check release SHA-256 checksums; checksums verify bytes, not a security audit.
 
 ## ✦ License
 

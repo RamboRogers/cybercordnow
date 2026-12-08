@@ -80,11 +80,11 @@ cmp -s "$FIXTURE/caddy/Caddyfile" "$INSTALL_DIR/caddy/Caddyfile" || fail "Caddyf
 [[ "$(stat -f '%Lp' "$INSTALL_DIR/.env" 2>/dev/null || stat -c '%a' "$INSTALL_DIR/.env")" == "600" ]] || fail ".env mode is not 600"
 grep -qx 'CYBERCORD_DOMAIN=chat.example.com' "$INSTALL_DIR/.env" || fail "domain was not written"
 grep -qx 'ACME_EMAIL=owner@example.com' "$INSTALL_DIR/.env" || fail "ACME email was not written"
-grep -qx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.2' "$INSTALL_DIR/.env" || fail "v2.2.2 default image was not written"
-grep -Fqx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.2' "$FIXTURE/.env.example" || fail ".env.example must pin v2.2.2"
-grep -Fq '${CYBERCORD_IMAGE:-ghcr.io/ramborogers/cybercord-server:2.2.2}' "$FIXTURE/compose.yaml" || fail "Compose fallback must pin v2.2.2"
+grep -qx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.3' "$INSTALL_DIR/.env" || fail "v2.2.3 default image was not written"
+grep -Fqx 'CYBERCORD_IMAGE=ghcr.io/ramborogers/cybercord-server:2.2.3' "$FIXTURE/.env.example" || fail ".env.example must pin v2.2.3"
+grep -Fq '${CYBERCORD_IMAGE:-ghcr.io/ramborogers/cybercord-server:2.2.3}' "$FIXTURE/compose.yaml" || fail "Compose fallback must pin v2.2.3"
 usage_output="$("$INSTALLER" 2>&1 || true)"
-grep -Fq 'Server image (default: ghcr.io/ramborogers/cybercord-server:2.2.2)' <<< "$usage_output" || fail "installer help must advertise v2.2.2"
+grep -Fq 'Server image (default: ghcr.io/ramborogers/cybercord-server:2.2.3)' <<< "$usage_output" || fail "installer help must advertise v2.2.3"
 grep -qx 'CYBERCORD_VOICE_RESILIENCE_ENABLED=true' "$INSTALL_DIR/.env" || fail "voice resilience default was not written"
 grep -qx 'CYBERCORD_VOICE_WORKER_ENABLED=true' "$INSTALL_DIR/.env" || fail "voice worker default was not written"
 grep -qx 'CYBERCORD_VOICE_FEEDBACK_ENABLED=true' "$INSTALL_DIR/.env" || fail "voice feedback default was not written"
@@ -96,7 +96,7 @@ grep -q 'config --quiet' "$DOCKER_LOG" || fail "Compose config was not validated
 grep -q ' pull$' "$DOCKER_LOG" || fail "images were not pulled"
 grep -q ' up -d$' "$DOCKER_LOG" || fail "stack was not started"
 
-printf 'PASS: v2.2.2 defaults agree across installer, Compose, and .env.example\n'
+printf 'PASS: v2.2.3 defaults agree across installer, Compose, and .env.example\n'
 printf 'PASS: one-line installer downloads, configures, validates, and starts CyberCord (mock Docker)\n'
 
 : >"$DOCKER_LOG"
